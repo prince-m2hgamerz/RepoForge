@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useRouter } from "next/navigation";
-import { X, Loader } from "lucide-react";
+import { X, Loader, Github, Database, Sparkles, ArrowRight } from "lucide-react";
 
 interface CreateTaskFormProps {
   repositories: { id: string; full_name: string }[];
@@ -13,92 +11,245 @@ interface CreateTaskFormProps {
 }
 
 export function CreateTaskForm({ repositories, providers, onClose }: CreateTaskFormProps) {
-  const [title, setTitle] = useState("");
+  const [title, setTitle]           = useState("");
   const [description, setDescription] = useState("");
-  const [repoId, setRepoId] = useState(repositories[0]?.id ?? "");
+  const [repoId, setRepoId]         = useState(repositories[0]?.id ?? "");
   const [providerId, setProviderId] = useState(providers[0]?.id ?? "");
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading]       = useState(false);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title || !repoId) return;
     setLoading(true);
-
     const res = await fetch("/api/tasks", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ repository_id: repoId, title, description, provider_id: providerId }),
     });
-
     setLoading(false);
-    if (res.ok) {
-      onClose();
-      router.refresh();
-    }
+    if (res.ok) { onClose(); router.refresh(); }
+  };
+
+  const selectStyle: React.CSSProperties = {
+    width: "100%", height: 42, padding: "0 14px",
+    borderRadius: 10, border: "1px solid var(--hairline)",
+    background: "var(--surface-soft)", color: "var(--ink)",
+    fontSize: 13.5, fontFamily: "inherit", outline: "none",
+    transition: "border-color 0.15s, box-shadow 0.15s",
+    cursor: "pointer", appearance: "auto",
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-2xl">
-        <div className="flex items-center justify-between p-5 border-b border-zinc-200 dark:border-zinc-800">
-          <h2 className="font-semibold">New Task</h2>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onClose}>
-            <X className="h-4 w-4" />
-          </Button>
+    <div
+      style={{
+        position: "fixed", inset: 0, zIndex: 50,
+        display: "flex", alignItems: "center", justifyContent: "center",
+        background: "rgba(0,0,0,0.45)", backdropFilter: "blur(4px)",
+        padding: 16,
+      }}
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        style={{
+          width: "100%", maxWidth: 480,
+          background: "var(--canvas)",
+          borderRadius: 20,
+          border: "1px solid var(--hairline)",
+          boxShadow: "var(--shadow-lg)",
+          animation: "modal-in 0.2s ease both",
+          overflow: "hidden",
+        }}
+      >
+        {/* Header */}
+        <div style={{
+          display: "flex", alignItems: "center", justifyContent: "space-between",
+          padding: "18px 22px",
+          borderBottom: "1px solid var(--hairline)",
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div style={{
+              width: 32, height: 32, borderRadius: 9,
+              background: "var(--grad-brand)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              boxShadow: "0 4px 12px rgba(124,58,237,0.35)",
+            }}>
+              <Sparkles style={{ width: 14, height: 14, color: "#fff" }} />
+            </div>
+            <div>
+              <h2 style={{ fontSize: 15, fontWeight: 700, color: "var(--ink)", margin: 0 }}>New Task</h2>
+              <p style={{ fontSize: 11.5, color: "var(--mute)", margin: 0 }}>Create an AI agent task</p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            style={{
+              width: 30, height: 30, borderRadius: "50%",
+              border: "1px solid var(--hairline)", background: "var(--canvas)",
+              display: "flex", alignItems: "center", justifyContent: "center",
+              cursor: "pointer", color: "var(--mute)", transition: "all 0.12s",
+            }}
+          >
+            <X style={{ width: 13, height: 13 }} />
+          </button>
         </div>
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium">Task Title</label>
-            <Input
-              placeholder="e.g. Add dark mode to dashboard"
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} style={{ padding: "20px 22px", display: "flex", flexDirection: "column", gap: 16 }}>
+          {/* Title */}
+          <div>
+            <label style={{ fontSize: 12.5, fontWeight: 600, color: "var(--charcoal)", display: "block", marginBottom: 6 }}>
+              Task Description <span style={{ color: "#f87171" }}>*</span>
+            </label>
+            <input
+              placeholder="e.g. Add dark mode to the dashboard"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={e => setTitle(e.target.value)}
               required
+              style={{
+                width: "100%", height: 44, padding: "0 14px",
+                borderRadius: 10, border: "1px solid var(--hairline)",
+                background: "var(--surface-soft)", color: "var(--ink)",
+                fontSize: 13.5, fontFamily: "inherit", outline: "none",
+                transition: "border-color 0.15s, box-shadow 0.15s",
+                boxSizing: "border-box",
+              }}
+              onFocus={e => {
+                e.target.style.borderColor = "var(--accent-purple)";
+                e.target.style.boxShadow   = "0 0 0 3px rgba(124,58,237,0.08)";
+              }}
+              onBlur={e => {
+                e.target.style.borderColor = "var(--hairline)";
+                e.target.style.boxShadow   = "none";
+              }}
             />
           </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium">Description (optional)</label>
+
+          {/* Description */}
+          <div>
+            <label style={{ fontSize: 12.5, fontWeight: 600, color: "var(--charcoal)", display: "block", marginBottom: 6 }}>
+              Additional context <span style={{ color: "var(--mute)", fontWeight: 400 }}>(optional)</span>
+            </label>
             <textarea
-              className="w-full h-24 px-3 py-2 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent resize-none focus:outline-none focus:ring-2 focus:ring-purple-500"
-              placeholder="Provide additional context for the agent..."
+              placeholder="Provide extra context, requirements, or constraints for the agent..."
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={e => setDescription(e.target.value)}
+              rows={3}
+              style={{
+                width: "100%", padding: "10px 14px",
+                borderRadius: 10, border: "1px solid var(--hairline)",
+                background: "var(--surface-soft)", color: "var(--ink)",
+                fontSize: 13, lineHeight: 1.55, fontFamily: "inherit", outline: "none",
+                resize: "none", transition: "border-color 0.15s, box-shadow 0.15s",
+                boxSizing: "border-box",
+              }}
+              onFocus={e => {
+                e.target.style.borderColor = "var(--accent-purple)";
+                e.target.style.boxShadow   = "0 0 0 3px rgba(124,58,237,0.08)";
+              }}
+              onBlur={e => {
+                e.target.style.borderColor = "var(--hairline)";
+                e.target.style.boxShadow   = "none";
+              }}
             />
           </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium">Repository</label>
-            <select
-              className="w-full px-3 py-2 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent focus:outline-none focus:ring-2 focus:ring-purple-500"
-              value={repoId}
-              onChange={(e) => setRepoId(e.target.value)}
-            >
-              {repositories.map((r) => (
-                <option key={r.id} value={r.id}>{r.full_name}</option>
-              ))}
-            </select>
+
+          {/* Repo + Provider row */}
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div>
+              <label style={{ fontSize: 12.5, fontWeight: 600, color: "var(--charcoal)", display: "flex", alignItems: "center", gap: 5, marginBottom: 6 }}>
+                <Github style={{ width: 11, height: 11 }} />
+                Repository
+              </label>
+              <select
+                value={repoId}
+                onChange={e => setRepoId(e.target.value)}
+                style={selectStyle}
+                onFocus={e => {
+                  e.target.style.borderColor = "var(--accent-purple)";
+                  e.target.style.boxShadow   = "0 0 0 3px rgba(124,58,237,0.08)";
+                }}
+                onBlur={e => {
+                  e.target.style.borderColor = "var(--hairline)";
+                  e.target.style.boxShadow   = "none";
+                }}
+              >
+                {repositories.length === 0
+                  ? <option value="">No repos — sync first</option>
+                  : repositories.map(r => <option key={r.id} value={r.id}>{r.full_name}</option>)
+                }
+              </select>
+            </div>
+            <div>
+              <label style={{ fontSize: 12.5, fontWeight: 600, color: "var(--charcoal)", display: "flex", alignItems: "center", gap: 5, marginBottom: 6 }}>
+                <Database style={{ width: 11, height: 11 }} />
+                AI Provider
+              </label>
+              <select
+                value={providerId}
+                onChange={e => setProviderId(e.target.value)}
+                style={selectStyle}
+                onFocus={e => {
+                  e.target.style.borderColor = "var(--accent-purple)";
+                  e.target.style.boxShadow   = "0 0 0 3px rgba(124,58,237,0.08)";
+                }}
+                onBlur={e => {
+                  e.target.style.borderColor = "var(--hairline)";
+                  e.target.style.boxShadow   = "none";
+                }}
+              >
+                {providers.length === 0
+                  ? <option value="">No providers — add one first</option>
+                  : providers.map(p => <option key={p.id} value={p.id}>{p.label} ({p.model})</option>)
+                }
+              </select>
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <label className="text-sm font-medium">AI Provider</label>
-            <select
-              className="w-full px-3 py-2 text-sm rounded-lg border border-zinc-200 dark:border-zinc-700 bg-transparent focus:outline-none focus:ring-2 focus:ring-purple-500"
-              value={providerId}
-              onChange={(e) => setProviderId(e.target.value)}
+
+          {/* Actions */}
+          <div style={{ display: "flex", gap: 10, paddingTop: 4 }}>
+            <button
+              type="button"
+              onClick={onClose}
+              style={{
+                flex: 1, height: 42, borderRadius: 10,
+                border: "1px solid var(--hairline)", background: "var(--canvas)",
+                color: "var(--body-color)", fontSize: 13.5, fontWeight: 500,
+                cursor: "pointer", transition: "all 0.12s",
+              }}
             >
-              {providers.map((p) => (
-                <option key={p.id} value={p.id}>{p.label} — {p.model}</option>
-              ))}
-            </select>
-          </div>
-          <div className="flex gap-3 pt-2">
-            <Button type="button" variant="outline" className="flex-1" onClick={onClose}>Cancel</Button>
-            <Button type="submit" className="flex-1 gap-2" disabled={loading}>
-              {loading && <Loader className="h-4 w-4 animate-spin" />}
-              Run Task
-            </Button>
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={loading || !title || !repoId}
+              style={{
+                flex: 2, height: 42, borderRadius: 10,
+                background: "var(--grad-brand)", color: "#fff",
+                fontSize: 13.5, fontWeight: 600, border: "none",
+                cursor: loading || !title || !repoId ? "not-allowed" : "pointer",
+                opacity: loading || !title || !repoId ? 0.6 : 1,
+                display: "flex", alignItems: "center", justifyContent: "center", gap: 7,
+                boxShadow: "0 4px 14px rgba(124,58,237,0.35)",
+                transition: "all 0.15s",
+              }}
+            >
+              {loading
+                ? <><Loader style={{ width: 14, height: 14, animation: "spin 1s linear infinite" }} /> Starting…</>
+                : <><Sparkles style={{ width: 14, height: 14 }} /> Run Task <ArrowRight style={{ width: 13, height: 13 }} /></>
+              }
+            </button>
           </div>
         </form>
       </div>
+
+      <style>{`
+        @keyframes modal-in {
+          from { opacity: 0; transform: scale(0.96) translateY(8px); }
+          to   { opacity: 1; transform: scale(1)    translateY(0);  }
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+      `}</style>
     </div>
   );
 }

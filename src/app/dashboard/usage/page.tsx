@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { Cpu, DollarSign, Zap } from "lucide-react";
+import { Cpu, DollarSign, Zap, BarChart3 } from "lucide-react";
 
 export default async function UsagePage() {
   const supabase = await createClient();
@@ -12,36 +12,61 @@ export default async function UsagePage() {
   const totalCost = tasks?.reduce((acc, t) => acc + (t.cost_estimate ?? 0), 0) ?? 0;
   const totalTasks = tasks?.length ?? 0;
 
+  const stats = [
+    { label: "Total Tokens Used", value: totalTokens.toLocaleString(), icon: Cpu, accent: "#3b82f6" },
+    { label: "Estimated Cost", value: `$${totalCost.toFixed(4)}`, icon: DollarSign, accent: "#22c55e" },
+    { label: "Tasks Completed", value: totalTasks.toString(), icon: Zap, accent: "#8b5cf6" },
+  ];
+
   return (
-    <div className="space-y-8">
+    <div className="dash-page" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Usage</h1>
-        <p className="text-zinc-500 mt-1">Token consumption and cost estimates across all tasks.</p>
+        <h1 className="page-heading">Usage</h1>
+        <p className="page-subheading">Token consumption and cost estimates across all completed tasks.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800">
-          <Cpu className="h-6 w-6 mb-3 text-blue-600" />
-          <div className="text-3xl font-bold">{totalTokens.toLocaleString()}</div>
-          <div className="text-sm text-zinc-500 mt-1">Total Tokens Used</div>
-        </div>
-        <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800">
-          <DollarSign className="h-6 w-6 mb-3 text-emerald-600" />
-          <div className="text-3xl font-bold">${totalCost.toFixed(4)}</div>
-          <div className="text-sm text-zinc-500 mt-1">Estimated Cost</div>
-        </div>
-        <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800">
-          <Zap className="h-6 w-6 mb-3 text-purple-600" />
-          <div className="text-3xl font-bold">{totalTasks}</div>
-          <div className="text-sm text-zinc-500 mt-1">Tasks Completed</div>
-        </div>
+      {/* Stats */}
+      <div className="stat-grid" style={{ gridTemplateColumns: "repeat(3, 1fr)" }}>
+        {stats.map((s) => (
+          <div key={s.label} className="stat-card">
+            <div
+              style={{
+                width: 32,
+                height: 32,
+                borderRadius: 8,
+                background: `${s.accent}18`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                marginBottom: 14,
+              }}
+            >
+              <s.icon style={{ width: 15, height: 15, color: s.accent }} />
+            </div>
+            <p style={{ fontSize: 28, fontWeight: 700, color: "var(--ink)", lineHeight: 1, margin: "0 0 5px" }}>
+              {s.value}
+            </p>
+            <p style={{ fontSize: 12, color: "var(--body-color)", margin: 0 }}>{s.label}</p>
+          </div>
+        ))}
       </div>
 
-      <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-800">
-        <p className="text-sm text-zinc-500">
-          Detailed per-task breakdowns, provider-level usage stats, and billing history will be available here.
-          Cost estimates are calculated based on the model pricing at time of execution.
-        </p>
+      {/* Info card */}
+      <div className="list-card">
+        <div className="list-card-header">
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <BarChart3 style={{ width: 13, height: 13, color: "var(--mute)" }} />
+            <p className="list-card-title">About Usage Data</p>
+          </div>
+        </div>
+        <div style={{ padding: "16px 18px" }}>
+          <p style={{ fontSize: 13, color: "var(--body-color)", lineHeight: 1.65, margin: 0 }}>
+            Detailed per-task breakdowns, provider-level usage stats, and billing history will be available here.
+            Cost estimates are calculated based on the model pricing at time of execution.
+            Only <strong>completed</strong> tasks are counted in these totals.
+          </p>
+        </div>
       </div>
     </div>
   );

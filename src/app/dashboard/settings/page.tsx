@@ -1,10 +1,8 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
-import { LogOut, User, Shield } from "lucide-react";
+import { LogOut, User, Shield, Key } from "lucide-react";
 
 export default function SettingsPage() {
   const supabase = createClient();
@@ -16,55 +14,106 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-2xl">
+    <div className="dash-page" style={{ display: "flex", flexDirection: "column", gap: 24, maxWidth: 640 }}>
+      {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-        <p className="text-zinc-500 mt-1">Manage your account and workspace preferences.</p>
+        <h1 className="page-heading" style={{ letterSpacing: "-0.02em" }}>Settings</h1>
+        <p className="page-subheading">Manage your RepoForge account and workspace security.</p>
       </div>
 
-      {/* Profile */}
-      <section className="rounded-xl border border-zinc-200 dark:border-zinc-800">
-        <div className="flex items-center gap-3 p-4 border-b border-zinc-200 dark:border-zinc-800">
-          <User className="h-4 w-4 text-zinc-500" />
-          <h2 className="font-semibold text-sm">Profile</h2>
-        </div>
-        <div className="p-4 space-y-4">
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Display Name</label>
-            <Input placeholder="Your name" />
+      {/* Profile Section */}
+      <div className="list-card animate-fade-up" style={{ borderRadius: 12 }}>
+        <div className="list-card-header" style={{ padding: "14px 18px", borderBottom: "1px solid var(--hairline)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <User style={{ width: 13, height: 13, color: "var(--mute)" }} />
+            <p className="list-card-title" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em" }}>Workspace Profile</p>
           </div>
-          <Button size="sm">Save Changes</Button>
         </div>
-      </section>
+        <div style={{ padding: "24px 20px", display: "flex", flexDirection: "column", gap: 16 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <label style={{ fontSize: 12, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", color: "var(--body-color)" }}>Display Name</label>
+            <input
+              type="text"
+              placeholder="Your name"
+              className="input-focus"
+              style={{ 
+                maxWidth: 320,
+                width: "100%",
+                height: 40,
+                borderRadius: 8,
+                border: "1px solid var(--hairline)",
+                background: "var(--surface-soft)",
+                color: "var(--ink)",
+                fontSize: 13.5,
+                padding: "0 14px",
+                fontFamily: "inherit"
+              }}
+            />
+          </div>
+          <div>
+            <button className="btn btn-primary" style={{ height: 34, fontSize: 12.5, fontWeight: 600, borderRadius: 6 }}>
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </div>
 
-      {/* Security */}
-      <section className="rounded-xl border border-zinc-200 dark:border-zinc-800">
-        <div className="flex items-center gap-3 p-4 border-b border-zinc-200 dark:border-zinc-800">
-          <Shield className="h-4 w-4 text-zinc-500" />
-          <h2 className="font-semibold text-sm">Security</h2>
+      {/* Security Section */}
+      <div className="list-card animate-fade-up" style={{ borderRadius: 12 }}>
+        <div className="list-card-header" style={{ padding: "14px 18px", borderBottom: "1px solid var(--hairline)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <Shield style={{ width: 13, height: 13, color: "var(--mute)" }} />
+            <p className="list-card-title" style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.04em" }}>System Security</p>
+          </div>
         </div>
-        <div className="p-4">
-          <p className="text-sm text-zinc-500 mb-4">
-            Your session is managed by Supabase Auth. All API keys are encrypted at rest with AES-256-GCM.
-          </p>
+        <div style={{ padding: "20px" }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+            <div style={{
+              width: 28, height: 28, borderRadius: 6,
+              background: "var(--surface-soft)", border: "1px solid var(--hairline)",
+              display: "flex", alignItems: "center", justifyItems: "center", justifyContent: "center", flexShrink: 0
+            }}>
+              <Key style={{ width: 13, height: 13, color: "var(--mute)" }} />
+            </div>
+            <p style={{ fontSize: 13.5, color: "var(--body-color)", lineHeight: 1.6, margin: 0 }}>
+              Your account authentication is secured via Supabase Auth. 
+              All workspace API credentials and GitHub installation secrets are stored encrypted using industry-standard AES-256-GCM.
+            </p>
+          </div>
         </div>
-      </section>
+      </div>
 
       {/* Danger Zone */}
-      <section className="rounded-xl border border-red-200 dark:border-red-900/50">
-        <div className="p-4 border-b border-red-200 dark:border-red-900/50">
-          <h2 className="font-semibold text-sm text-red-600 dark:text-red-400">Danger Zone</h2>
+      <div
+        className="list-card animate-fade-up"
+        style={{ borderColor: "rgba(239,68,68,0.25)", borderRadius: 12 }}
+      >
+        <div
+          className="list-card-header"
+          style={{ borderBottomColor: "rgba(239,68,68,0.25)", padding: "14px 18px" }}
+        >
+          <p className="list-card-title" style={{ color: "#ef4444", fontSize: 11, fontWeight: 700, letterSpacing: "0.04em" }}>Danger Zone</p>
         </div>
-        <div className="p-4 flex items-center justify-between">
+        <div style={{ padding: "20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
           <div>
-            <p className="text-sm font-medium">Sign out</p>
-            <p className="text-xs text-zinc-500">Sign out of your RepoForge account.</p>
+            <p style={{ fontSize: 13.5, fontWeight: 600, color: "var(--ink)", margin: "0 0 3px" }}>Sign out of account</p>
+            <p style={{ fontSize: 12, color: "var(--body-color)", margin: 0 }}>Log out of RepoForge on this browser session.</p>
           </div>
-          <Button variant="outline" size="sm" className="gap-2 text-red-600 border-red-200 hover:bg-red-50 dark:hover:bg-red-900/20" onClick={handleSignOut}>
-            <LogOut className="h-4 w-4" /> Sign Out
-          </Button>
+          <button
+            className="btn btn-secondary"
+            style={{ 
+              height: 34, fontSize: 12.5, fontWeight: 600, 
+              color: "#ef4444", borderColor: "rgba(239,68,68,0.25)", 
+              flexShrink: 0, borderRadius: 6,
+              display: "flex", alignItems: "center", gap: 5
+            }}
+            onClick={handleSignOut}
+          >
+            <LogOut style={{ width: 13, height: 13 }} />
+            Sign Out
+          </button>
         </div>
-      </section>
+      </div>
     </div>
   );
 }

@@ -1,8 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
+import { createServiceClient } from "@/lib/supabase/service";
 import { getInstallationOctokit } from "@/lib/github/app";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
+  // Auth check via cookie-based client
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
@@ -25,6 +27,9 @@ export async function POST(req: Request) {
 
   const workspaceId = profile.workspace_id;
 
+  // Use service client for all writes — bypasses RLS
+  const serviceSupabase = createServiceClient();
+
   try {
     const octokit = await getInstallationOctokit(Number(installation_id));
 
@@ -34,7 +39,7 @@ export async function POST(req: Request) {
     });
 
     // Upsert installation record scoped to this workspace
-    const { data: installation, error: installError } = await supabase
+    const { data: installation, error: installError } = await serviceSupabase
       .from("github_installations")
       .upsert(
         {
@@ -58,11 +63,13 @@ export async function POST(req: Request) {
       per_page: 100,
     });
 
-    if (!reposData?.repositories?.length) {
+    if (!(reposData as any)?.repositories?.length) {
       return NextResponse.json({ synced: 0, message: "No repositories accessible to this installation" });
     }
 
-    const repoInserts = reposData.repositories.map((r) => ({
+    const repoList = (reposData as any).repositories;
+
+    const repoInserts = repoList.map((r: any) => ({
       workspace_id: workspaceId,
       installation_id: installation!.id,
       github_repo_id: r.id,
@@ -74,17 +81,18 @@ export async function POST(req: Request) {
       metadata: {},
     }));
 
-    const { error } = await supabase
+    // Fixed: use composite conflict key
+    const { error } = await serviceSupabase
       .from("repositories")
-      .upsert(repoInserts, { onConflict: "github_repo_id" });
+      .upsert(repoInserts, { onConflict: "github_repo_id,workspace_id" });
 
     if (error) {
       console.error("Repo upsert error:", error);
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    console.log(`✓ Synced ${reposData.repositories.length} repos for installation ${installation_id}`);
-    return NextResponse.json({ synced: reposData.repositories.length });
+    console.log(`✓ Synced ${repoList.length} repos for installation ${installation_id}`);
+    return NextResponse.json({ synced: repoList.length });
   } catch (err: any) {
     console.error("Sync error:", err?.message);
     return NextResponse.json({ error: err?.message ?? "Sync failed" }, { status: 500 });

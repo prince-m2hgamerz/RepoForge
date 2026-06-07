@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { streamStore } from "@/lib/agents/stream-store";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +52,7 @@ export async function GET(
           branch_name: task.branch_name,
           token_usage: task.token_usage,
           cost_estimate: task.cost_estimate,
+          agent_output: streamStore.getStream(id),
         });
 
         const terminal = ["completed", "failed", "waiting_approval"].includes(task.status);

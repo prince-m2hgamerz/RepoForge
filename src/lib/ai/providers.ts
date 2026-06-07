@@ -40,12 +40,17 @@ export const getModel = (provider: string, apiKey: string, modelName: string) =>
         },
       });
 
-    case "ollama":
+    case "ollama": {
+      let baseUrl = process.env.OLLAMA_BASE_URL ?? "http://127.0.0.1:11434/v1";
+      if (baseUrl.includes("localhost")) {
+        baseUrl = baseUrl.replace("localhost", "127.0.0.1");
+      }
       return new ChatOpenAI({
         apiKey: "ollama",
         modelName: modelName || "llama3.1",
-        configuration: { baseURL: process.env.OLLAMA_BASE_URL ?? "http://localhost:11434/v1" },
+        configuration: { baseURL: baseUrl },
       });
+    }
 
     default:
       throw new Error(`Unsupported provider: ${provider}`);

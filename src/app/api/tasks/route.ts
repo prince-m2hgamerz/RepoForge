@@ -27,7 +27,12 @@ export async function POST(req: Request) {
 
   // Only enqueue immediately if not idle (idle = waiting for chat prompt)
   if (task.status !== "idle" && description) {
-    await enqueueTask(task.id, { provider_id });
+    const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    fetch(`${baseUrl}/api/tasks/${task.id}/run`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider_id }),
+    }).catch((err) => console.error("Failed to trigger task run:", err));
   }
 
   return NextResponse.json(task);

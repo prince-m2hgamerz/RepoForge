@@ -41,8 +41,12 @@ export async function PATCH(
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const { enqueueTask } = await import("@/lib/queue/client");
-  await enqueueTask(task.id, { provider_id: task.provider_id });
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  fetch(`${baseUrl}/api/tasks/${task.id}/run`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ provider_id: task.provider_id }),
+  }).catch((err) => console.error("Failed to trigger task run:", err));
 
   return NextResponse.json(task);
 }
